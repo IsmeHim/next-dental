@@ -1,36 +1,99 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Next-Dental Clinic Booking System 🦷✨
 
-## Getting Started
+ระบบจองคิวทำฟันออนไลน์ พร้อมแผงควบคุมหลังบ้านแบบครบวงจรสำหรับผู้ดูแลระบบ พัฒนาด้วย **Next.js 16 (App Router)** ร่วมกับ **Tailwind CSS v4** และเชื่อมต่อฐานข้อมูล **MySQL (XAMPP)** 
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## 🚀 ฟีเจอร์หลักของระบบ (Features)
+
+### 👥 สำหรับคนไข้ (Patient Portal)
+* **หน้าจองคิวออนไลน์ Responsive**: ใช้งานง่าย สวยงาม ทำงานได้ราบรื่นทั้งบนมือถือ แท็บเล็ต และคอมพิวเตอร์
+* **เลือกบริการทันตกรรม**: แสดงรายละเอียดบริการ ระยะเวลารักษาโดยประมาณ และราคาชัดเจน
+* **ระบบปฏิทินอัจฉริยะ**: ตรวจสอบวันหยุดคลินิกและวันหยุดประจำปีแบบเรียลไทม์ (ห้ามเลือกวันหยุด)
+* **ตารางเลือกคิวว่าง (Slot Capacity)**: แสดงรอบเวลาที่สามารถจองได้ พร้อมโควต้าคงเหลือ (เช่น ว่าง 1/2) ป้องกันการจองคิวชนกัน
+* **การตรวจสอบข้อมูลเบื้องต้น**: ตรวจเช็คหมายเลขบัตรประชาชน 13 หลัก และรูปแบบเบอร์โทรศัพท์ก่อนส่งจอง
+* **หน้าติดตามสถานะ**: ค้นหาคิวการจองและเช็คสถานะการจอง (รออนุมัติ, ยืนยันแล้ว, เสร็จสิ้น, ยกเลิก) ด้วยหมายเลขบัตรประชาชนหรือเบอร์โทรศัพท์
+
+### 👑 สำหรับผู้ดูแลระบบ (Admin Panel)
+* **Dashboard ภาพรวม**: สรุปสถิติจำนวนคิววันนี้, คิวรออนุมัติ, คิวจองทั้งหมด และบริการที่เปิดอยู่
+* **ตารางจัดการคิว (Queue Management)**: ระบบค้นหา คัดกรองคิวตามสถานะ และปุ่มอัปเดตสถานะแบบคลิกเดียว (ยืนยันคิว / ยกเลิกคิว / บริการเสร็จสิ้น)
+* **การเลื่อนนัดหมาย (Rescheduling Modal)**: สามารถกดเลื่อนวัน/เวลาของคนไข้ได้ โดยจะเช็คเวลาและคิวว่างทับซ้อนในวันนั้นๆ ด้วยระบบเดียวกับหน้าจอง
+* **ตั้งค่าวันหยุดพิเศษ (Holiday Manager)**: หน้าเพิ่ม-ลบ วันหยุดประจำปีของร้าน เพื่อบล็อคไม่ให้คนไข้กดจองเข้ามาได้
+* **ตั้งค่าระบบและรายการบริการ (Settings & Services)**:
+  * กำหนดเวลาเปิด-ปิดทำการของคลินิก
+  * กำหนดช่วงเวลาต่อรอบคิว (30 นาที, 1 ชั่วโมง, 2 ชั่วโมง)
+  * กำหนดจำนวนโควต้าคิวรับสูงสุดต่อรอบเวลา
+  * เลือกวันหยุดประจำสัปดาห์ (Default: วันเสาร์และวันอาทิตย์)
+  * จัดการบริการทันตกรรม (เพิ่ม, แก้ไข, ลบ) โดยการลบจะเป็นแบบ Soft Delete เพื่อเก็บรักษาประวัติคิวจองเก่าไว้
+
+---
+
+## 🛠️ Stack เทคโนโลยี (Tech Stack)
+* **Frontend/Backend**: Next.js 16.2.9 (App Router, Server Actions)
+* **UI & Styling**: React 19, Tailwind CSS v4
+* **Database Client**: `mysql2/promise` (รองรับ Connection Pool)
+* **Database**: MySQL (เปิดใช้งานผ่าน XAMPP Control Panel)
+
+---
+
+## 📦 โครงสร้างไฟล์ที่สำคัญ (Project Structure)
+```txt
+my-app/
+├── app/
+│   ├── admin/
+│   │   ├── holidays/
+│   │   │   └── page.js      # หน้าเพิ่ม/ลบวันหยุดพิเศษของคลินิก
+│   │   ├── settings/
+│   │   │   └── page.js      # หน้าจัดการตั้งค่าระบบทั่วไป และ CRUD บริการ
+│   │   ├── layout.js        # โครงสร้าง Layout หลังบ้าน พร้อม Sidebar Responsive
+│   │   └── page.js          # หน้า Dashboard หลังบ้านและจัดการคิวคนไข้
+│   ├── actions.js           # Server Actions สำหรับจัดการ Logic ฐานข้อมูลทั้งหมด
+│   ├── globals.css          # สไตล์หลักและ Tailwind CSS v4
+│   ├── layout.js            # Layout หลักของแอปพลิเคชัน
+│   └── page.js              # หน้าเว็บหลักสำหรับคนไข้ (จองคิว / เช็คสถานะ)
+├── lib/
+│   └── db.js                # ตัวเชื่อมต่อฐานข้อมูล MySQL & Auto Database Init/Seed
+├── package.json
+└── README.md
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## ⚙️ วิธีการติดตั้งและเริ่มใช้งาน (Installation & Setup)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 1. ตั้งค่าฐานข้อมูล (XAMPP MySQL)
+1. เปิด **XAMPP Control Panel** แล้วทำการคลิก Start บริการ **Apache** และ **MySQL**
+2. ไปที่ [http://localhost/phpmyadmin](http://localhost/phpmyadmin)
+3. กดสร้างฐานข้อมูลใหม่ (Create database) ตั้งชื่อว่า `next-dental` (รูปแบบ Collation แนะนำเป็น `utf8mb4_unicode_ci`)
+*(หมายเหตุ: ระบบมี Script ในการสร้างตารางและสร้างข้อมูลตัวอย่างให้อัตโนมัติในครั้งแรกที่รันโปรเจกต์)*
 
-## Learn More
+### 2. กำหนดตัวแปรสภาพแวดล้อม (Environment Variables) - ไม่บังคับ
+หาก MySQL ของคุณไม่มีรหัสผ่านและรันบน Port 3306 (ค่าเริ่มต้นของ XAMPP) คุณสามารถรันโปรเจกต์ได้เลยโดยไม่ต้องตั้งค่าใดๆ แต่หากคุณใช้ MySQL สิทธิ์อื่น สามารถสร้างไฟล์ `.env.local` ที่โฟลเดอร์ Root ของโปรเจกต์ แล้วระบุค่าดังนี้:
+```env
+DB_HOST=127.0.0.1
+DB_USER=root
+DB_PASSWORD=
+DB_NAME=next-dental
+```
 
-To learn more about Next.js, take a look at the following resources:
+### 3. ติดตั้ง Dependency และรันเซิร์ฟเวอร์
+ทำการเปิด Terminal หรือ Command Prompt ในโฟลเดอร์โปรเจกต์แล้วรันคำสั่ง:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+# ติดตั้ง Library ที่จำเป็น (เช่น mysql2)
+npm install
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# รันเซิร์ฟเวอร์สำหรับโหมดพัฒนา (Development Mode)
+npm run dev
+```
 
-## Deploy on Vercel
+เปิดบราวเซอร์แล้วไปที่:
+* **หน้าคนไข้ (จองคิว)**: [http://localhost:3000](http://localhost:3000)
+* **หน้าผู้ดูแลระบบ (หลังบ้าน)**: [http://localhost:3000/admin](http://localhost:3000/admin)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 4. การ Build สำหรับขึ้นโปรดักชัน (Production Build)
+หากต้องการทดสอบหรือรันในโหมดโปรดักชัน:
+```bash
+npm run build
+npm run start
+```
